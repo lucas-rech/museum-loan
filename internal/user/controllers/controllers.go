@@ -7,8 +7,8 @@ import (
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/lucas-rech/museum-loan/internal/pkg/httputil"
-	"github.com/lucas-rech/museum-loan/internal/user/controllers/models"
+	"github.com/lucas-rech/museum-loan/internal/user/models"
+	"github.com/lucas-rech/museum-loan/pkg/httputil"
 )
 
 type UserController struct {
@@ -51,7 +51,6 @@ func (c *UserController) CreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	httputil.JSON(w, nil, http.StatusCreated)
-	r.Body.Close()
 }
 
 func (c *UserController) GetUser(w http.ResponseWriter, r *http.Request) {
@@ -68,7 +67,6 @@ func (c *UserController) GetUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	httputil.JSON(w, user, http.StatusOK)
-	r.Body.Close()
 }
 
 func (c *UserController) GetAllUsers(w http.ResponseWriter, r *http.Request) {
@@ -79,7 +77,6 @@ func (c *UserController) GetAllUsers(w http.ResponseWriter, r *http.Request) {
 	}
 
 	httputil.JSON(w, users, http.StatusOK)
-	r.Body.Close()
 }
 
 func (c *UserController) UpdateUser(w http.ResponseWriter, r *http.Request) {
@@ -102,7 +99,6 @@ func (c *UserController) UpdateUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	httputil.JSON(w, nil, http.StatusNoContent)
-	r.Body.Close()
 }
 
 func (c *UserController) DeleteUser(w http.ResponseWriter, r *http.Request) {
