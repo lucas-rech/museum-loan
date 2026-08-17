@@ -7,8 +7,11 @@ import (
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/go-playground/validator/v10"
+
+	"github.com/lucas-rech/museum-loan/internal/user/dto"
 	"github.com/lucas-rech/museum-loan/internal/user/models"
-	"github.com/lucas-rech/museum-loan/pkg/httputil"
+	h "github.com/lucas-rech/museum-loan/pkg/httputil"
 )
 
 type UserController struct {
@@ -37,81 +40,93 @@ func (c *UserController) RegisterRoutes(r *chi.Mux) {
 	})
 }
 
+var validate = validator.New()
+
 func (c *UserController) CreateUser(w http.ResponseWriter, r *http.Request) {
-	var user models.User
+	var user dto.CreateUserRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
-		httputil.JSONError(w, "invalid request body", http.StatusBadRequest)
+		h.JSONError(w, "invalid request body", http.StatusBadRequest)
 		return
 	}
 
-	if err := c.userService.CreateUser(r.Context(), &user); err != nil {
-		httputil.JSONError(w, err.Error(), http.StatusInternalServerError)
+	if err := validate.Struct(user); err != nil {
+		h.JSONError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	httputil.JSON(w, nil, http.StatusCreated)
+	if err := c.userService.CreateUser(r.Context(), user.ToDomain()); err != nil {
+		h.JSONError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	h.JSON(w, nil, http.StatusCreated)
 }
 
 func (c *UserController) GetUser(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil {
-		httputil.JSONError(w, "invalid user id", http.StatusBadRequest)
+		h.JSONError(w, "invalid user id", http.StatusBadRequest)
 		return
 	}
 
 	user, err := c.userService.GetUser(r.Context(), id)
 	if err != nil {
-		httputil.JSONError(w, err.Error(), http.StatusBadRequest)
+		h.JSONError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	httputil.JSON(w, user, http.StatusOK)
+	h.JSON(w, user, http.StatusOK)
 }
 
 func (c *UserController) GetAllUsers(w http.ResponseWriter, r *http.Request) {
 	users, err := c.userService.GetAllUsers(r.Context())
 	if err != nil {
-		httputil.JSONError(w, err.Error(), http.StatusBadRequest)
+		h.JSONError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	httputil.JSON(w, users, http.StatusOK)
+	h.JSON(w, users, http.StatusOK)
 }
 
 func (c *UserController) UpdateUser(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil {
-		httputil.JSONError(w, "invalid user id", http.StatusBadRequest)
+		h.JSONError(w, "invalid user id", http.StatusBadRequest)
 		return
 	}
 
-	var user models.User
+	var user dto.UpdateUsereRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
-		httputil.JSONError(w, "invalid request body", http.StatusBadRequest)
+		h.JSONError(w, "invalid request body", http.StatusBadRequest)
 		return
 	}
 
-	if err := c.userService.UpdateUser(r.Context(), id, &user); err != nil {
-		httputil.JSONError(w, err.Error(), http.StatusBadRequest)
+	if err := validate.Struct(user); err != nil {
+		h.JSONError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	httputil.JSON(w, nil, http.StatusNoContent)
+	if err := c.userService.UpdateUser(r.Context(), id, user.ToDomain()); err != nil {
+		h.JSONError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	h.JSON(w, nil, http.StatusNoContent)
 }
 
 func (c *UserController) DeleteUser(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil {
-		httputil.JSONError(w, "invalid user id", http.StatusBadRequest)
+		h.JSONError(w, "invalid user id", http.StatusBadRequest)
 		return
 	}
 
 	if err := c.userService.DeleteUser(r.Context(), id); err != nil {
-		httputil.JSONError(w, err.Error(), http.StatusBadRequest)
+		h.JSONError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	httputil.JSON(w, nil, http.StatusNoContent)
+	h.JSON(w, nil, http.StatusNoContent)
 }

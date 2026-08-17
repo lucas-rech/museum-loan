@@ -12,10 +12,10 @@ import (
 )
 
 type ArtifactService interface {
-	CreateArtifact(ctx context.Context, Artifact *models.Artifact) error
+	CreateArtifact(ctx context.Context, artifact *models.Artifact) error
 	GetArtifact(ctx context.Context, id int64) (*models.Artifact, error)
 	GetAllArtifacts(ctx context.Context) ([]models.Artifact, error)
-	UpdateArtifact(ctx context.Context, id int64, Artifact *models.Artifact) error
+	UpdateArtifact(ctx context.Context, id int64, artifact *models.Artifact) error
 	DeleteArtifact(ctx context.Context, id int64) error
 }
 
